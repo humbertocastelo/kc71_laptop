@@ -20,18 +20,18 @@ struct oem_string_walker_data {
 
 /* ========================================================================== */
 
-static const struct dmi_system_id qc71_dmi_table[] __initconst = {
+static const struct dmi_system_id kc71_dmi_table[] __initconst = {
 	{
 		.matches = {
-			DMI_MATCH(DMI_BOARD_NAME, "LAPQC71"),
+			DMI_MATCH(DMI_BOARD_NAME, "LAPKC71F"),
 			{ }
 		}
 	},
 	{
 		/* https://avell.com.br/avell-a60-muv-295765 */
 		.matches = {
-			DMI_EXACT_MATCH(DMI_CHASSIS_VENDOR, "Avell High Performance"),
-			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "A60 MUV"),
+			DMI_EXACT_MATCH(DMI_CHASSIS_VENDOR, "Intel(R) Corporation"),
+			DMI_EXACT_MATCH(DMI_PRODUCT_NAME, "LAPKC71F"),
 			{ }
 		}
 	},
@@ -40,7 +40,7 @@ static const struct dmi_system_id qc71_dmi_table[] __initconst = {
 
 /* ========================================================================== */
 
-struct qc71_features_struct qc71_features;
+struct kc71_features_struct kc71_features;
 
 /* ========================================================================== */
 
@@ -119,9 +119,9 @@ static int __init check_features_ec(void)
 	int err = ec_read_byte(SUPPORT_1_ADDR);
 
 	if (err >= 0) {
-		qc71_features.super_key_lock = !!(err & SUPPORT_1_SUPER_KEY_LOCK);
-		qc71_features.lightbar       = !!(err & SUPPORT_1_LIGHTBAR);
-		qc71_features.fan_boost      = !!(err & SUPPORT_1_FAN_BOOST);
+		kc71_features.super_key_lock = !!(err & SUPPORT_1_SUPER_KEY_LOCK);
+		kc71_features.lightbar       = !!(err & SUPPORT_1_LIGHTBAR);
+		kc71_features.fan_boost      = !!(err & SUPPORT_1_FAN_BOOST);
 	} else {
 		pr_warn("failed to query support_1 byte: %d\n", err);
 	}
@@ -134,7 +134,7 @@ static int __init check_features_bios(void)
 	const char *bios_version_str;
 	int bios_version;
 
-	if (!dmi_check_system(qc71_dmi_table)) {
+	if (!dmi_check_system(kc71_dmi_table)) {
 		pr_warn("no DMI match\n");
 		return -ENODEV;
 	}
@@ -157,34 +157,32 @@ static int __init check_features_bios(void)
 
 	pr_info("BIOS version: %04d\n", bios_version);
 
-	if (bios_version >= 114) {
-		const char *s = read_oem_string(18);
-		size_t s_len;
+	const char *s = read_oem_string(18);
+	size_t s_len;
 
-		if (IS_ERR(s))
-			return PTR_ERR(s);
+	if (IS_ERR(s))
+		return PTR_ERR(s);
 
-		s_len = strlen(s);
+	s_len = strlen(s);
 
-		pr_info("OEM_STRING(18) = '%s'\n", s);
+	pr_info("OEM_STRING(18) = '%s'\n", s);
 
-		/* if it is entirely spaces */
-		if (strspn(s, " ") == s_len) {
-			qc71_features.fn_lock           = true;
-			qc71_features.batt_charge_limit = true;
-			qc71_features.fan_extras        = true;
-		} else if (s_len > 0) {
-			/* TODO */
-			pr_warn("cannot extract supported features");
-		}
-
-		kfree(s);
+	/* if it is entirely spaces */
+	if (strspn(s, " ") == s_len) {
+		kc71_features.fn_lock           = true;
+		kc71_features.batt_charge_limit = true;
+		kc71_features.fan_extras        = true;
+	} else if (s_len > 0) {
+		/* TODO */
+		pr_warn("cannot extract supported features");
 	}
+
+	kfree(s);
 
 	return 0;
 }
 
-int __init qc71_check_features(void)
+int __init kc71_check_features(void)
 {
 	(void) check_features_ec();
 	(void) check_features_bios();

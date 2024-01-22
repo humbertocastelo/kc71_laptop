@@ -17,19 +17,19 @@ MODULE_PARM_DESC(nohwmon, "do not report to the hardware monitoring subsystem (d
 
 /* ========================================================================== */
 
-int __init qc71_hwmon_setup(void)
+int __init kc71_hwmon_setup(void)
 {
 	if (nohwmon)
 		return -ENODEV;
 
-	(void) qc71_hwmon_fan_setup();
-	(void) qc71_hwmon_pwm_setup();
+	(void) kc71_hwmon_fan_setup();
+	(void) kc71_hwmon_pwm_setup();
 
 	return 0;
 }
 
-void qc71_hwmon_cleanup(void)
+void kc71_hwmon_cleanup(void)
 {
-	(void) qc71_hwmon_fan_cleanup();
-	(void) qc71_hwmon_pwm_cleanup();
+	(void) kc71_hwmon_fan_cleanup();
+	(void) kc71_hwmon_pwm_cleanup();
 }

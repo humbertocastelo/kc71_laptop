@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /* ========================================================================== */
-/* https://www.intel.com/content/dam/support/us/en/documents/laptops/whitebook/QC71_PROD_SPEC.pdf
+/* https://www.intel.com/content/dam/support/us/en/documents/laptops/whitebook/KC71_PROD_SPEC.pdf
  *
  *
  * based on the following resources:
@@ -36,9 +36,9 @@
 
 /* ========================================================================== */
 
-#define SUBMODULE_ENTRY(_name, _req) { .name = #_name, .init = qc71_ ## _name ## _setup, .cleanup = qc71_ ## _name ## _cleanup, .required = _req }
+#define SUBMODULE_ENTRY(_name, _req) { .name = #_name, .init = kc71_ ## _name ## _setup, .cleanup = kc71_ ## _name ## _cleanup, .required = _req }
 
-static struct qc71_submodule {
+static struct kc71_submodule {
 	const char *name;
 
 	bool required    : 1,
@@ -46,7 +46,7 @@ static struct qc71_submodule {
 
 	int (*init)(void);
 	void (*cleanup)(void);
-} qc71_submodules[] __refdata = {
+} kc71_submodules[] __refdata = {
 	SUBMODULE_ENTRY(pdev, true), /* must be first */
 	SUBMODULE_ENTRY(wmi_events, false),
 	SUBMODULE_ENTRY(hwmon, false),
@@ -61,19 +61,19 @@ static void do_cleanup(void)
 {
 	int i;
 
-	for (i = ARRAY_SIZE(qc71_submodules) - 1; i >= 0; i--) {
-		const struct qc71_submodule *sm = &qc71_submodules[i];
+	for (i = ARRAY_SIZE(kc71_submodules) - 1; i >= 0; i--) {
+		const struct kc71_submodule *sm = &kc71_submodules[i];
 
 		if (sm->initialized)
 			sm->cleanup();
 	}
 }
 
-static int __init qc71_laptop_module_init(void)
+static int __init kc71_laptop_module_init(void)
 {
 	int err = 0, i;
 
-	if (!wmi_has_guid(QC71_WMI_WMBC_GUID)) {
+	if (!wmi_has_guid(KC71_WMI_WMBC_GUID)) {
 		pr_err("WMI GUID not found\n");
 		err = -ENODEV; goto out;
 	}
@@ -94,23 +94,23 @@ static int __init qc71_laptop_module_init(void)
 
 	pr_info("platform id: %d\n", err);
 
-	err = qc71_check_features();
+	err = kc71_check_features();
 	if (err) {
 		pr_err("cannot check system features: %d\n", err);
 		goto out;
 	}
 
 	pr_info("supported features:");
-	if (qc71_features.super_key_lock)    pr_cont(" super-key-lock");
-	if (qc71_features.lightbar)          pr_cont(" lightbar");
-	if (qc71_features.fan_boost)         pr_cont(" fan-boost");
-	if (qc71_features.fn_lock)           pr_cont(" fn-lock");
-	if (qc71_features.batt_charge_limit) pr_cont(" charge-limit");
-	if (qc71_features.fan_extras)        pr_cont(" fan-extras");
+	if (kc71_features.super_key_lock)    pr_cont(" super-key-lock");
+	if (kc71_features.lightbar)          pr_cont(" lightbar");
+	if (kc71_features.fan_boost)         pr_cont(" fan-boost");
+	if (kc71_features.fn_lock)           pr_cont(" fn-lock");
+	if (kc71_features.batt_charge_limit) pr_cont(" charge-limit");
+	if (kc71_features.fan_extras)        pr_cont(" fan-extras");
 	pr_cont("\n");
 
-	for (i = 0; i < ARRAY_SIZE(qc71_submodules); i++) {
-		struct qc71_submodule *sm = &qc71_submodules[i];
+	for (i = 0; i < ARRAY_SIZE(kc71_submodules); i++) {
+		struct kc71_submodule *sm = &kc71_submodules[i];
 
 		err = sm->init();
 		if (err) {
@@ -133,7 +133,7 @@ out:
 	return err;
 }
 
-static void __exit qc71_laptop_module_cleanup(void)
+static void __exit kc71_laptop_module_cleanup(void)
 {
 	do_cleanup();
 	pr_info("module unloaded\n");
@@ -141,10 +141,10 @@ static void __exit qc71_laptop_module_cleanup(void)
 
 /* ========================================================================== */
 
-module_init(qc71_laptop_module_init);
-module_exit(qc71_laptop_module_cleanup);
+module_init(kc71_laptop_module_init);
+module_exit(kc71_laptop_module_cleanup);
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Barnabás Pőcze <pobrn@protonmail.com>");
-MODULE_DESCRIPTION("QC71 laptop platform driver");
-MODULE_ALIAS("wmi:" QC71_WMI_WMBC_GUID);
+MODULE_DESCRIPTION("KC71 laptop platform driver");
+MODULE_ALIAS("wmi:" KC71_WMI_WMBC_GUID);

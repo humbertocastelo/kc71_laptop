@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0
-#ifndef QC71_PDEV_H
-#define QC71_PDEV_H
+#ifndef KC71_PDEV_H
+#define KC71_PDEV_H
 
 #include <linux/init.h>
 #include <linux/platform_device.h>
 
 /* ========================================================================== */
 
-extern struct platform_device *qc71_platform_dev;
+extern struct platform_device *kc71_platform_dev;
 
 /* ========================================================================== */
 
-int  __init qc71_pdev_setup(void);
-void        qc71_pdev_cleanup(void);
+int  __init kc71_pdev_setup(void);
+void        kc71_pdev_cleanup(void);
 
-#endif /* QC71_PDEV_H */
+#endif /* KC71_PDEV_H */

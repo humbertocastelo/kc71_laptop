@@ -15,11 +15,11 @@
 
 /* ========================================================================== */
 
-static struct device *qc71_hwmon_fan_dev;
+static struct device *kc71_hwmon_fan_dev;
 
 /* ========================================================================== */
 
-static umode_t qc71_hwmon_fan_is_visible(const void *data, enum hwmon_sensor_types type,
+static umode_t kc71_hwmon_fan_is_visible(const void *data, enum hwmon_sensor_types type,
 					 u32 attr, int channel)
 {
 	switch (type) {
@@ -43,7 +43,7 @@ static umode_t qc71_hwmon_fan_is_visible(const void *data, enum hwmon_sensor_typ
 	return 0;
 }
 
-static int qc71_hwmon_fan_read(struct device *device, enum hwmon_sensor_types type,
+static int kc71_hwmon_fan_read(struct device *device, enum hwmon_sensor_types type,
 			       u32 attr, int channel, long *value)
 {
 	int err;
@@ -52,7 +52,7 @@ static int qc71_hwmon_fan_read(struct device *device, enum hwmon_sensor_types ty
 	case hwmon_fan:
 		switch (attr) {
 		case hwmon_fan_input:
-			err = qc71_fan_get_rpm(channel);
+			err = kc71_fan_get_rpm(channel);
 			if (err < 0)
 				return err;
 
@@ -65,7 +65,7 @@ static int qc71_hwmon_fan_read(struct device *device, enum hwmon_sensor_types ty
 	case hwmon_temp:
 		switch (attr) {
 		case hwmon_temp_input:
-			err = qc71_fan_get_temp(channel);
+			err = kc71_fan_get_temp(channel);
 			if (err < 0)
 				return err;
 
@@ -82,7 +82,7 @@ static int qc71_hwmon_fan_read(struct device *device, enum hwmon_sensor_types ty
 	return 0;
 }
 
-static int qc71_hwmon_fan_read_string(struct device *dev, enum hwmon_sensor_types type,
+static int kc71_hwmon_fan_read_string(struct device *dev, enum hwmon_sensor_types type,
 				      u32 attr, int channel, const char **str)
 {
 	static const char * const temp_labels[] = {
@@ -109,7 +109,7 @@ static int qc71_hwmon_fan_read_string(struct device *dev, enum hwmon_sensor_type
 
 /* ========================================================================== */
 
-static const struct hwmon_channel_info *qc71_hwmon_fan_ch_info[] = {
+static const struct hwmon_channel_info *kc71_hwmon_fan_ch_info[] = {
 	HWMON_CHANNEL_INFO(fan,
 			   HWMON_F_INPUT,
 			   HWMON_F_INPUT),
@@ -119,35 +119,35 @@ static const struct hwmon_channel_info *qc71_hwmon_fan_ch_info[] = {
 	NULL
 };
 
-static const struct hwmon_ops qc71_hwmon_fan_ops = {
-	.is_visible  = qc71_hwmon_fan_is_visible,
-	.read        = qc71_hwmon_fan_read,
-	.read_string = qc71_hwmon_fan_read_string,
+static const struct hwmon_ops kc71_hwmon_fan_ops = {
+	.is_visible  = kc71_hwmon_fan_is_visible,
+	.read        = kc71_hwmon_fan_read,
+	.read_string = kc71_hwmon_fan_read_string,
 };
 
-static const struct hwmon_chip_info qc71_hwmon_fan_chip_info = {
-	.ops  = &qc71_hwmon_fan_ops,
-	.info =  qc71_hwmon_fan_ch_info,
+static const struct hwmon_chip_info kc71_hwmon_fan_chip_info = {
+	.ops  = &kc71_hwmon_fan_ops,
+	.info =  kc71_hwmon_fan_ch_info,
 };
 
 /* ========================================================================== */
 
-int __init qc71_hwmon_fan_setup(void)
+int __init kc71_hwmon_fan_setup(void)
 {
 	int err = 0;
 
-	qc71_hwmon_fan_dev = hwmon_device_register_with_info(
-		&qc71_platform_dev->dev, KBUILD_MODNAME ".hwmon.fan", NULL,
-		&qc71_hwmon_fan_chip_info, NULL);
+	kc71_hwmon_fan_dev = hwmon_device_register_with_info(
+		&kc71_platform_dev->dev, KBUILD_MODNAME ".hwmon.fan", NULL,
+		&kc71_hwmon_fan_chip_info, NULL);
 
-	if (IS_ERR(qc71_hwmon_fan_dev))
-		err = PTR_ERR(qc71_hwmon_fan_dev);
+	if (IS_ERR(kc71_hwmon_fan_dev))
+		err = PTR_ERR(kc71_hwmon_fan_dev);
 
 	return err;
 }
 
-void qc71_hwmon_fan_cleanup(void)
+void kc71_hwmon_fan_cleanup(void)
 {
-	if (!IS_ERR_OR_NULL(qc71_hwmon_fan_dev))
-		hwmon_device_unregister(qc71_hwmon_fan_dev);
+	if (!IS_ERR_OR_NULL(kc71_hwmon_fan_dev))
+		hwmon_device_unregister(kc71_hwmon_fan_dev);
 }

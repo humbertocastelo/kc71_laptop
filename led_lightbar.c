@@ -17,7 +17,7 @@
 
 #if IS_ENABLED(CONFIG_LEDS_CLASS)
 
-enum qc71_lightbar_color {
+enum kc71_lightbar_color {
 	LIGHTBAR_RED         = 0,
 	LIGHTBAR_GREEN       = 1,
 	LIGHTBAR_BLUE        = 2,
@@ -96,34 +96,34 @@ static bool lightbar_led_registered;
 
 /* ========================================================================== */
 
-static inline int qc71_lightbar_get_status(void)
+static inline int kc71_lightbar_get_status(void)
 {
 	return ec_read_byte(LIGHTBAR_CTRL_ADDR);
 }
 
-static inline int qc71_lightbar_write_ctrl(uint8_t ctrl)
+static inline int kc71_lightbar_write_ctrl(uint8_t ctrl)
 {
 	return ec_write_byte(LIGHTBAR_CTRL_ADDR, ctrl);
 }
 
 /* ========================================================================== */
 
-static int qc71_lightbar_switch(uint8_t mask, bool on)
+static int kc71_lightbar_switch(uint8_t mask, bool on)
 {
 	int status;
 
 	if (mask != LIGHTBAR_CTRL_S0_OFF && mask != LIGHTBAR_CTRL_S3_OFF)
 		return -EINVAL;
 
-	status = qc71_lightbar_get_status();
+	status = kc71_lightbar_get_status();
 
 	if (status < 0)
 		return status;
 
-	return qc71_lightbar_write_ctrl(SET_BIT(status, mask, !on));
+	return kc71_lightbar_write_ctrl(SET_BIT(status, mask, !on));
 }
 
-static int qc71_lightbar_set_color_level(uint8_t color, uint8_t level)
+static int kc71_lightbar_set_color_level(uint8_t color, uint8_t level)
 {
 	if (color >= ARRAY_SIZE(lightbar_color_addrs))
 		return -EINVAL;
@@ -134,7 +134,7 @@ static int qc71_lightbar_set_color_level(uint8_t color, uint8_t level)
 	return ec_write_byte(lightbar_color_addrs[color], lightbar_color_values[color][level]);
 }
 
-static int qc71_lightbar_get_color_level(uint8_t color)
+static int kc71_lightbar_get_color_level(uint8_t color)
 {
 	int err;
 
@@ -148,17 +148,17 @@ static int qc71_lightbar_get_color_level(uint8_t color)
 	return lightbar_pwm_to_level[color][err];
 }
 
-static int qc71_lightbar_set_rainbow_mode(bool on)
+static int kc71_lightbar_set_rainbow_mode(bool on)
 {
-	int status = qc71_lightbar_get_status();
+	int status = kc71_lightbar_get_status();
 
 	if (status < 0)
 		return status;
 
-	return qc71_lightbar_write_ctrl(SET_BIT(status, LIGHTBAR_CTRL_RAINBOW, on));
+	return kc71_lightbar_write_ctrl(SET_BIT(status, LIGHTBAR_CTRL_RAINBOW, on));
 }
 
-static int qc71_lightbar_set_color(unsigned int color)
+static int kc71_lightbar_set_color(unsigned int color)
 {
 	int err = 0, i;
 
@@ -166,7 +166,7 @@ static int qc71_lightbar_set_color(unsigned int color)
 		return -EINVAL;
 
 	for (i = ARRAY_SIZE(lightbar_colors) - 1; i >= 0 && !err; i--)
-		err = qc71_lightbar_set_color_level(lightbar_colors[i],
+		err = kc71_lightbar_set_color_level(lightbar_colors[i],
 						    do_div(color, 10));
 
 	return err;
@@ -178,7 +178,7 @@ static int qc71_lightbar_set_color(unsigned int color)
 static ssize_t lightbar_s3_show(struct device *dev,
 				struct device_attribute *attr, char *buf)
 {
-	int value = qc71_lightbar_get_status();
+	int value = kc71_lightbar_get_status();
 
 	if (value < 0)
 		return value;
@@ -195,7 +195,7 @@ static ssize_t lightbar_s3_store(struct device *dev, struct device_attribute *at
 	if (kstrtobool(buf, &value))
 		return -EINVAL;
 
-	err = qc71_lightbar_switch(LIGHTBAR_CTRL_S3_OFF, value);
+	err = kc71_lightbar_switch(LIGHTBAR_CTRL_S3_OFF, value);
 
 	if (err)
 		return err;
@@ -210,7 +210,7 @@ static ssize_t lightbar_color_show(struct device *dev,
 	size_t i;
 
 	for (i = 0; i < ARRAY_SIZE(lightbar_colors); i++) {
-		int level = qc71_lightbar_get_color_level(lightbar_colors[i]);
+		int level = kc71_lightbar_get_color_level(lightbar_colors[i]);
 
 		if (level < 0)
 			return level;
@@ -233,7 +233,7 @@ static ssize_t lightbar_color_store(struct device *dev, struct device_attribute 
 	if (kstrtouint(buf, 10, &value))
 		return -EINVAL;
 
-	err = qc71_lightbar_set_color(value);
+	err = kc71_lightbar_set_color(value);
 	if (err)
 		return err;
 
@@ -243,7 +243,7 @@ static ssize_t lightbar_color_store(struct device *dev, struct device_attribute 
 static ssize_t lightbar_rainbow_show(struct device *dev,
 				     struct device_attribute *attr, char *buf)
 {
-	int status = qc71_lightbar_get_status();
+	int status = kc71_lightbar_get_status();
 
 	if (status < 0)
 		return status;
@@ -260,7 +260,7 @@ static ssize_t lightbar_rainbow_store(struct device *dev, struct device_attribut
 	if (kstrtobool(buf, &value))
 		return -EINVAL;
 
-	err = qc71_lightbar_set_rainbow_mode(value);
+	err = kc71_lightbar_set_rainbow_mode(value);
 
 	if (err)
 		return err;
@@ -268,9 +268,9 @@ static ssize_t lightbar_rainbow_store(struct device *dev, struct device_attribut
 	return count;
 }
 
-static enum led_brightness qc71_lightbar_led_get_brightness(struct led_classdev *led_cdev)
+static enum led_brightness kc71_lightbar_led_get_brightness(struct led_classdev *led_cdev)
 {
-	int err = qc71_lightbar_get_status();
+	int err = kc71_lightbar_get_status();
 
 	if (err)
 		return 0;
@@ -278,14 +278,14 @@ static enum led_brightness qc71_lightbar_led_get_brightness(struct led_classdev 
 	return !(err & LIGHTBAR_CTRL_S0_OFF);
 }
 
-static int qc71_lightbar_led_set_brightness(struct led_classdev *led_cdev,
+static int kc71_lightbar_led_set_brightness(struct led_classdev *led_cdev,
 					    enum led_brightness value)
 {
-	return qc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, !!value);
+	return kc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, !!value);
 }
 
 #if 0
-static int qc71_lightbar_led_set_brightness(struct led_classdev *led_cdev,
+static int kc71_lightbar_led_set_brightness(struct led_classdev *led_cdev,
 					    enum led_brightness brightness)
 {
 	struct led_classdev_mc *led_mc_cdev = lcdev_to_mccdev(led_cdev);
@@ -302,14 +302,14 @@ static int qc71_lightbar_led_set_brightness(struct led_classdev *led_cdev,
 	}
 
 	if (color) {
-		err = qc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, 1);
+		err = kc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, 1);
 
 		if (err)
 			goto out;
 
-		err = qc71_lightbar_set_color(color);
+		err = kc71_lightbar_set_color(color);
 	} else {
-		err = qc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, 0);
+		err = kc71_lightbar_switch(LIGHTBAR_CTRL_S0_OFF, 0);
 	}
 
 out:
@@ -323,25 +323,25 @@ static DEVICE_ATTR(brightness_s3, 0644, lightbar_s3_show,      lightbar_s3_store
 static DEVICE_ATTR(color,         0644, lightbar_color_show,   lightbar_color_store);
 static DEVICE_ATTR(rainbow_mode,  0644, lightbar_rainbow_show, lightbar_rainbow_store);
 
-static struct attribute *qc71_lightbar_led_attrs[] = {
+static struct attribute *kc71_lightbar_led_attrs[] = {
 	&dev_attr_brightness_s3.attr,
 	&dev_attr_color.attr,
 	&dev_attr_rainbow_mode.attr,
 	NULL
 };
 
-ATTRIBUTE_GROUPS(qc71_lightbar_led);
+ATTRIBUTE_GROUPS(kc71_lightbar_led);
 
-static struct led_classdev qc71_lightbar_led = {
+static struct led_classdev kc71_lightbar_led = {
 	.name                    = KBUILD_MODNAME "::lightbar",
 	.max_brightness          = 1,
-	.brightness_get          = qc71_lightbar_led_get_brightness,
-	.brightness_set_blocking = qc71_lightbar_led_set_brightness,
-	.groups                  = qc71_lightbar_led_groups,
+	.brightness_get          = kc71_lightbar_led_get_brightness,
+	.brightness_set_blocking = kc71_lightbar_led_set_brightness,
+	.groups                  = kc71_lightbar_led_groups,
 };
 
 #if 0
-static struct mc_subled qc71_lightbar_subleds[LIGHTBAR_COLOR_COUNT] = {
+static struct mc_subled kc71_lightbar_subleds[LIGHTBAR_COLOR_COUNT] = {
 	[LIGHTBAR_RED] = {
 		.color_index = LED_COLOR_ID_RED,
 	},
@@ -353,51 +353,51 @@ static struct mc_subled qc71_lightbar_subleds[LIGHTBAR_COLOR_COUNT] = {
 	},
 };
 
-static struct led_classdev_mc qc71_lightbar_led = {
-	.num_colors  = ARRAY_SIZE(qc71_lightbar_subleds),
-	.subled_info = qc71_lightbar_subleds,
+static struct led_classdev_mc kc71_lightbar_led = {
+	.num_colors  = ARRAY_SIZE(kc71_lightbar_subleds),
+	.subled_info = kc71_lightbar_subleds,
 	.led_cdev = {
 		.name                    = KBUILD_MODNAME "::lightbar",
 		.max_brightness          = 9,
-		.brightness_set_blocking = qc71_lightbar_led_set_brightness,
+		.brightness_set_blocking = kc71_lightbar_led_set_brightness,
 	},
 };
 #endif
 
 /* ========================================================================== */
 
-int __init qc71_led_lightbar_setup(void)
+int __init kc71_led_lightbar_setup(void)
 {
 	int err;
 
-	if (nolightbar || !qc71_features.lightbar)
+	if (nolightbar || !kc71_features.lightbar)
 		return -ENODEV;
 
 #if 0
-	err = led_classdev_multicolor_register(&qc71_platform_dev->dev, &qc71_lightbar_led);
+	err = led_classdev_multicolor_register(&kc71_platform_dev->dev, &kc71_lightbar_led);
 #endif
-	err = led_classdev_register(&qc71_platform_dev->dev, &qc71_lightbar_led);
+	err = led_classdev_register(&kc71_platform_dev->dev, &kc71_lightbar_led);
 
 	if (!err)
 		lightbar_led_registered = true;
 
 #if 0
-	err = device_add_groups(qc71_lightbar_led.led_cdev.dev, qc71_lightbar_led_groups);
+	err = device_add_groups(kc71_lightbar_led.led_cdev.dev, kc71_lightbar_led_groups);
 	if (err)
-		led_classdev_multicolor_unregister(&qc71_lightbar_led);
+		led_classdev_multicolor_unregister(&kc71_lightbar_led);
 #endif
 
 	return err;
 }
 
-void qc71_led_lightbar_cleanup(void)
+void kc71_led_lightbar_cleanup(void)
 {
 	if (lightbar_led_registered) {
 #if 0
-		device_remove_groups(qc71_lightbar_led.led_cdev.dev, qc71_lightbar_led_groups);
-		led_classdev_multicolor_unregister(&qc71_lightbar_led);
+		device_remove_groups(kc71_lightbar_led.led_cdev.dev, kc71_lightbar_led_groups);
+		led_classdev_multicolor_unregister(&kc71_lightbar_led);
 #endif
-		led_classdev_unregister(&qc71_lightbar_led);
+		led_classdev_unregister(&kc71_lightbar_led);
 	}
 }
 

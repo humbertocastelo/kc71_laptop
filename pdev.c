@@ -15,7 +15,7 @@
 
 /* ========================================================================== */
 
-struct platform_device *qc71_platform_dev;
+struct platform_device *kc71_platform_dev;
 
 /* ========================================================================== */
 
@@ -90,7 +90,7 @@ static ssize_t fan_always_on_store(struct device *dev, struct device_attribute *
 static ssize_t fn_lock_show(struct device *dev,
 			    struct device_attribute *attr, char *buf)
 {
-	int status = qc71_fn_lock_get_state();
+	int status = kc71_fn_lock_get_state();
 
 	if (status < 0)
 		return status;
@@ -107,7 +107,7 @@ static ssize_t fn_lock_store(struct device *dev, struct device_attribute *attr,
 	if (kstrtobool(buf, &value))
 		return -EINVAL;
 
-	status = qc71_fn_lock_set_state(value);
+	status = kc71_fn_lock_set_state(value);
 	if (status < 0)
 		return status;
 
@@ -225,7 +225,7 @@ static DEVICE_ATTR_RW(fan_reduced_duty_cycle);
 static DEVICE_ATTR_RW(manual_control);
 static DEVICE_ATTR_RW(super_key_lock);
 
-static struct attribute *qc71_laptop_attrs[] = {
+static struct attribute *kc71_laptop_attrs[] = {
 	&dev_attr_fn_lock.attr,
 	&dev_attr_fn_lock_switch.attr,
 	&dev_attr_fan_always_on.attr,
@@ -237,60 +237,60 @@ static struct attribute *qc71_laptop_attrs[] = {
 
 /* ========================================================================== */
 
-static umode_t qc71_laptop_attr_is_visible(struct kobject *kobj, struct attribute *attr, int n)
+static umode_t kc71_laptop_attr_is_visible(struct kobject *kobj, struct attribute *attr, int n)
 {
 	bool ok = false;
 
 	if (attr == &dev_attr_fn_lock.attr || attr == &dev_attr_fn_lock_switch.attr)
-		ok = qc71_features.fn_lock;
+		ok = kc71_features.fn_lock;
 	else if (attr == &dev_attr_fan_always_on.attr || attr == &dev_attr_fan_reduced_duty_cycle.attr)
-		ok = qc71_features.fan_extras;
+		ok = kc71_features.fan_extras;
 	else if (attr == &dev_attr_manual_control.attr)
 		ok = true;
 	else if (attr == &dev_attr_super_key_lock.attr)
-		ok = qc71_features.super_key_lock;
+		ok = kc71_features.super_key_lock;
 
 	return ok ? attr->mode : 0;
 }
 
 /* ========================================================================== */
 
-static const struct attribute_group qc71_laptop_group = {
-	.is_visible = qc71_laptop_attr_is_visible,
-	.attrs = qc71_laptop_attrs,
+static const struct attribute_group kc71_laptop_group = {
+	.is_visible = kc71_laptop_attr_is_visible,
+	.attrs = kc71_laptop_attrs,
 };
 
-static const struct attribute_group *qc71_laptop_groups[] = {
-	&qc71_laptop_group,
+static const struct attribute_group *kc71_laptop_groups[] = {
+	&kc71_laptop_group,
 	NULL
 };
 
 /* ========================================================================== */
 
-int __init qc71_pdev_setup(void)
+int __init kc71_pdev_setup(void)
 {
 	int err;
 
-	qc71_platform_dev = platform_device_alloc(KBUILD_MODNAME, PLATFORM_DEVID_NONE);
-	if (!qc71_platform_dev) {
+	kc71_platform_dev = platform_device_alloc(KBUILD_MODNAME, PLATFORM_DEVID_NONE);
+	if (!kc71_platform_dev) {
 		err = -ENOMEM;
 		goto out;
 	}
 
-	qc71_platform_dev->dev.groups = qc71_laptop_groups;
+	kc71_platform_dev->dev.groups = kc71_laptop_groups;
 
-	err = platform_device_add(qc71_platform_dev);
+	err = platform_device_add(kc71_platform_dev);
 	if (err) {
-		platform_device_put(qc71_platform_dev);
-		qc71_platform_dev = NULL;
+		platform_device_put(kc71_platform_dev);
+		kc71_platform_dev = NULL;
 	}
 
 out:
 	return err;
 }
 
-void qc71_pdev_cleanup(void)
+void kc71_pdev_cleanup(void)
 {
 	/* checks for IS_ERR_OR_NULL() */
-	platform_device_unregister(qc71_platform_dev);
+	platform_device_unregister(kc71_platform_dev);
 }

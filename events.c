@@ -22,13 +22,13 @@
 static struct {
 	const char *guid;
 	bool handler_installed;
-} qc71_wmi_event_guids[] = {
-	{ .guid = QC71_WMI_EVENT0_GUID },
-	{ .guid = QC71_WMI_EVENT1_GUID },
-	{ .guid = QC71_WMI_EVENT2_GUID },
+} kc71_wmi_event_guids[] = {
+	{ .guid = KC71_WMI_EVENT0_GUID },
+	{ .guid = KC71_WMI_EVENT1_GUID },
+	{ .guid = KC71_WMI_EVENT2_GUID },
 };
 
-static const struct key_entry qc71_wmi_hotkeys[] = {
+static const struct key_entry kc71_wmi_hotkeys[] = {
 
 	/* reported via keyboard controller */
 	{ KE_IGNORE, 0x01, { KEY_CAPSLOCK }},
@@ -63,20 +63,20 @@ static const struct key_entry qc71_wmi_hotkeys[] = {
 
 /* ========================================================================== */
 
-static struct input_dev *qc71_input_dev;
+static struct input_dev *kc71_input_dev;
 
 /* ========================================================================== */
 
 static void toggle_fn_lock_from_event_handler(void)
 {
-	int status = qc71_fn_lock_get_state();
+	int status = kc71_fn_lock_get_state();
 
 	if (status < 0)
 		return;
 
 	/* seemingly the returned status in the WMI event handler is not the current */
 	pr_info("setting Fn lock state from %d to %d\n", !status, status);
-	qc71_fn_lock_set_state(status);
+	kc71_fn_lock_set_state(status);
 }
 
 #if IS_ENABLED(CONFIG_LEDS_BRIGHTNESS_HW_CHANGED)
@@ -120,7 +120,7 @@ static void emit_keyboard_led_hw_changed(void)
 }
 #endif
 
-static void qc71_wmi_event_d2_handler(union acpi_object *obj)
+static void kc71_wmi_event_d2_handler(union acpi_object *obj)
 {
 	bool do_report = true;
 
@@ -218,7 +218,7 @@ static void qc71_wmi_event_d2_handler(union acpi_object *obj)
 	/* super key (win key) lock state changed */
 	case 165:
 		pr_info("super key lock state changed\n");
-		sysfs_notify(&qc71_platform_dev->dev.kobj, NULL, "super_key_lock");
+		sysfs_notify(&kc71_platform_dev->dev.kobj, NULL, "super_key_lock");
 		break;
 
 	case 166:
@@ -257,7 +257,7 @@ static void qc71_wmi_event_d2_handler(union acpi_object *obj)
 	case 184:
 		pr_info("toggle Fn lock\n");
 		toggle_fn_lock_from_event_handler();
-		sysfs_notify(&qc71_platform_dev->dev.kobj, NULL, "fn_lock");
+		sysfs_notify(&kc71_platform_dev->dev.kobj, NULL, "fn_lock");
 		break;
 
 	/* keyboard backlight brightness changed */
@@ -274,13 +274,13 @@ static void qc71_wmi_event_d2_handler(union acpi_object *obj)
 		break;
 	}
 
-	if (do_report && qc71_input_dev)
-		sparse_keymap_report_event(qc71_input_dev,
+	if (do_report && kc71_input_dev)
+		sparse_keymap_report_event(kc71_input_dev,
 					   obj->integer.value, 1, true);
 
 }
 
-static void qc71_wmi_event_handler(u32 value, void *context)
+static void kc71_wmi_event_handler(u32 value, void *context)
 {
 	struct acpi_buffer response = { ACPI_ALLOCATE_BUFFER, NULL };
 	union acpi_object *obj;
@@ -314,7 +314,7 @@ static void qc71_wmi_event_handler(u32 value, void *context)
 
 	switch (value) {
 	case 0xd2:
-		qc71_wmi_event_d2_handler(obj);
+		kc71_wmi_event_d2_handler(obj);
 		break;
 	case 0xd1:
 	case 0xd0:
@@ -328,73 +328,73 @@ static int __init setup_input_dev(void)
 {
 	int err = 0;
 
-	qc71_input_dev = input_allocate_device();
-	if (!qc71_input_dev)
+	kc71_input_dev = input_allocate_device();
+	if (!kc71_input_dev)
 		return -ENOMEM;
 
-	qc71_input_dev->name = "QC71 laptop input device";
-	qc71_input_dev->phys = "qc71_laptop/input0";
-	qc71_input_dev->id.bustype = BUS_HOST;
-	qc71_input_dev->dev.parent = &qc71_platform_dev->dev;
+	kc71_input_dev->name = "KC71 laptop input device";
+	kc71_input_dev->phys = "kc71_laptop/input0";
+	kc71_input_dev->id.bustype = BUS_HOST;
+	kc71_input_dev->dev.parent = &kc71_platform_dev->dev;
 
-	err = sparse_keymap_setup(qc71_input_dev, qc71_wmi_hotkeys, NULL);
+	err = sparse_keymap_setup(kc71_input_dev, kc71_wmi_hotkeys, NULL);
 	if (err)
 		goto err_free_device;
 
-	err = qc71_rfkill_get_wifi_state();
+	err = kc71_rfkill_get_wifi_state();
 	if (err >= 0)
-		input_report_switch(qc71_input_dev, SW_RFKILL_ALL, err);
+		input_report_switch(kc71_input_dev, SW_RFKILL_ALL, err);
 	else
-		input_report_switch(qc71_input_dev, SW_RFKILL_ALL, 1);
+		input_report_switch(kc71_input_dev, SW_RFKILL_ALL, 1);
 
-	err = input_register_device(qc71_input_dev);
+	err = input_register_device(kc71_input_dev);
 	if (err)
 		goto err_free_device;
 
 	return err;
 
 err_free_device:
-	input_free_device(qc71_input_dev);
-	qc71_input_dev = NULL;
+	input_free_device(kc71_input_dev);
+	kc71_input_dev = NULL;
 
 	return err;
 }
 
 /* ========================================================================== */
 
-int __init qc71_wmi_events_setup(void)
+int __init kc71_wmi_events_setup(void)
 {
 	int err = 0, i;
 
 	(void) setup_input_dev();
 
-	for (i = 0; i < ARRAY_SIZE(qc71_wmi_event_guids); i++) {
-		const char *guid = qc71_wmi_event_guids[i].guid;
+	for (i = 0; i < ARRAY_SIZE(kc71_wmi_event_guids); i++) {
+		const char *guid = kc71_wmi_event_guids[i].guid;
 		acpi_status status =
-			wmi_install_notify_handler(guid, qc71_wmi_event_handler, NULL);
+			wmi_install_notify_handler(guid, kc71_wmi_event_handler, NULL);
 
 		if (ACPI_FAILURE(status)) {
 			pr_warn("could not install WMI notify handler for '%s': [%#010lx] %s\n",
 				guid, (unsigned long) status, acpi_format_exception(status));
 		} else {
-			qc71_wmi_event_guids[i].handler_installed = true;
+			kc71_wmi_event_guids[i].handler_installed = true;
 		}
 	}
 
 	return err;
 }
 
-void qc71_wmi_events_cleanup(void)
+void kc71_wmi_events_cleanup(void)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_SIZE(qc71_wmi_event_guids); i++) {
-		if (qc71_wmi_event_guids[i].handler_installed) {
-			wmi_remove_notify_handler(qc71_wmi_event_guids[i].guid);
-			qc71_wmi_event_guids[i].handler_installed = false;
+	for (i = 0; i < ARRAY_SIZE(kc71_wmi_event_guids); i++) {
+		if (kc71_wmi_event_guids[i].handler_installed) {
+			wmi_remove_notify_handler(kc71_wmi_event_guids[i].guid);
+			kc71_wmi_event_guids[i].handler_installed = false;
 		}
 	}
 
-	if (qc71_input_dev)
-		input_unregister_device(qc71_input_dev);
+	if (kc71_input_dev)
+		input_unregister_device(kc71_input_dev);
 }

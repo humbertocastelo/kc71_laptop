@@ -1,5 +1,5 @@
-#ifndef QC71_LAPTOP_FAN_H
-#define QC71_LAPTOP_FAN_H
+#ifndef KC71_LAPTOP_FAN_H
+#define KC71_LAPTOP_FAN_H
 
 #include <linux/types.h>
 
@@ -11,12 +11,12 @@
 
 /* ========================================================================== */
 
-int qc71_fan_get_rpm(uint8_t fan_index);
-int qc71_fan_query_abnorm(void);
-int qc71_fan_get_pwm(uint8_t fan_index);
-int qc71_fan_set_pwm(uint8_t fan_index, uint8_t pwm);
-int qc71_fan_get_temp(uint8_t fan_index);
-int qc71_fan_get_mode(void);
-int qc71_fan_set_mode(uint8_t mode);
+int kc71_fan_get_rpm(uint8_t fan_index);
+int kc71_fan_query_abnorm(void);
+int kc71_fan_get_pwm(uint8_t fan_index);
+int kc71_fan_set_pwm(uint8_t fan_index, uint8_t pwm);
+int kc71_fan_get_temp(uint8_t fan_index);
+int kc71_fan_get_mode(void);
+int kc71_fan_set_mode(uint8_t mode);
 
-#endif /* QC71_LAPTOP_FAN_H */
+#endif /* KC71_LAPTOP_FAN_H */

@@ -15,10 +15,10 @@
 
 #define DEBUGFS_DIR_NAME KBUILD_MODNAME
 
-static const struct qc71_debugfs_attr {
+static const struct kc71_debugfs_attr {
 	const char *name;
 	uint16_t addr;
-} qc71_debugfs_attrs[] = {
+} kc71_debugfs_attrs[] = {
 	{"1108", 1108},
 
 	{"ap_bios_byte",     AP_BIOS_BYTE_ADDR},
@@ -98,14 +98,14 @@ static bool debugregs;
 module_param(debugregs, bool, 0444);
 MODULE_PARM_DESC(debugregs, "expose various EC registers in debugfs (default=false)");
 
-static struct dentry *qc71_debugfs_dir,
-		     *qc71_debugfs_regs_dir;
+static struct dentry *kc71_debugfs_dir,
+		     *kc71_debugfs_regs_dir;
 
 /* ========================================================================== */
 
 static int get_debugfs_byte(void *data, u64 *value)
 {
-	const struct qc71_debugfs_attr *attr = data;
+	const struct kc71_debugfs_attr *attr = data;
 	int status = ec_read_byte(attr->addr);
 
 	if (status < 0)
@@ -118,7 +118,7 @@ static int get_debugfs_byte(void *data, u64 *value)
 
 static int set_debugfs_byte(void *data, u64 value)
 {
-	const struct qc71_debugfs_attr *attr = data;
+	const struct kc71_debugfs_attr *attr = data;
 	int status;
 
 	if (value > U8_MAX)
@@ -132,11 +132,11 @@ static int set_debugfs_byte(void *data, u64 value)
 	return status;
 }
 
-DEFINE_DEBUGFS_ATTRIBUTE(qc71_debugfs_fops, get_debugfs_byte, set_debugfs_byte, "0x%02llx\n");
+DEFINE_DEBUGFS_ATTRIBUTE(kc71_debugfs_fops, get_debugfs_byte, set_debugfs_byte, "0x%02llx\n");
 
 /* ========================================================================== */
 
-static ssize_t qc71_debugfs_ec_read(struct file *f, char __user *buf, size_t count, loff_t *offset)
+static ssize_t kc71_debugfs_ec_read(struct file *f, char __user *buf, size_t count, loff_t *offset)
 {
 	size_t i;
 
@@ -165,7 +165,7 @@ static ssize_t qc71_debugfs_ec_read(struct file *f, char __user *buf, size_t cou
 	return i;
 }
 
-static ssize_t qc71_debugfs_ec_write(struct file *f, const char __user *buf, size_t count, loff_t *offset)
+static ssize_t kc71_debugfs_ec_write(struct file *f, const char __user *buf, size_t count, loff_t *offset)
 {
 	size_t i;
 
@@ -193,17 +193,17 @@ static ssize_t qc71_debugfs_ec_write(struct file *f, const char __user *buf, siz
 	return i;
 }
 
-static const struct file_operations qc71_debugfs_ec_fops = {
+static const struct file_operations kc71_debugfs_ec_fops = {
 	.owner = THIS_MODULE,
 	.open = simple_open,
-	.read = qc71_debugfs_ec_read,
-	.write = qc71_debugfs_ec_write,
+	.read = kc71_debugfs_ec_read,
+	.write = kc71_debugfs_ec_write,
 	.llseek = default_llseek,
 };
 
 /* ========================================================================== */
 
-int __init qc71_debugfs_setup(void)
+int __init kc71_debugfs_setup(void)
 {
 	struct dentry *d;
 	int err = 0;
@@ -212,38 +212,38 @@ int __init qc71_debugfs_setup(void)
 	if (!debugregs)
 		return -ENODEV;
 
-	qc71_debugfs_dir = debugfs_create_dir(DEBUGFS_DIR_NAME, NULL);
+	kc71_debugfs_dir = debugfs_create_dir(DEBUGFS_DIR_NAME, NULL);
 
-	if (IS_ERR(qc71_debugfs_dir)) {
-		err = PTR_ERR(qc71_debugfs_dir);
+	if (IS_ERR(kc71_debugfs_dir)) {
+		err = PTR_ERR(kc71_debugfs_dir);
 		goto out;
 	}
 
-	qc71_debugfs_regs_dir = debugfs_create_dir("regs", qc71_debugfs_dir);
+	kc71_debugfs_regs_dir = debugfs_create_dir("regs", kc71_debugfs_dir);
 
-	if (IS_ERR(qc71_debugfs_regs_dir)) {
-		err = PTR_ERR(qc71_debugfs_regs_dir);
-		debugfs_remove_recursive(qc71_debugfs_dir);
+	if (IS_ERR(kc71_debugfs_regs_dir)) {
+		err = PTR_ERR(kc71_debugfs_regs_dir);
+		debugfs_remove_recursive(kc71_debugfs_dir);
 		goto out;
 	}
 
-	for (i = 0; i < ARRAY_SIZE(qc71_debugfs_attrs); i++) {
-		const struct qc71_debugfs_attr *attr = &qc71_debugfs_attrs[i];
+	for (i = 0; i < ARRAY_SIZE(kc71_debugfs_attrs); i++) {
+		const struct kc71_debugfs_attr *attr = &kc71_debugfs_attrs[i];
 
-		d = debugfs_create_file(attr->name, 0600, qc71_debugfs_regs_dir,
-					(void *) attr, &qc71_debugfs_fops);
+		d = debugfs_create_file(attr->name, 0600, kc71_debugfs_regs_dir,
+					(void *) attr, &kc71_debugfs_fops);
 
 		if (IS_ERR(d)) {
 			err = PTR_ERR(d);
-			debugfs_remove_recursive(qc71_debugfs_dir);
+			debugfs_remove_recursive(kc71_debugfs_dir);
 			goto out;
 		}
 	}
 
-	d = debugfs_create_file("ec", 0600, qc71_debugfs_dir, NULL, &qc71_debugfs_ec_fops);
+	d = debugfs_create_file("ec", 0600, kc71_debugfs_dir, NULL, &kc71_debugfs_ec_fops);
 	if (IS_ERR(d)) {
 		err = PTR_ERR(d);
-		debugfs_remove_recursive(qc71_debugfs_dir);
+		debugfs_remove_recursive(kc71_debugfs_dir);
 		goto out;
 	}
 
@@ -251,10 +251,10 @@ out:
 	return err;
 }
 
-void qc71_debugfs_cleanup(void)
+void kc71_debugfs_cleanup(void)
 {
 	/* checks if IS_ERR_OR_NULL() */
-	debugfs_remove_recursive(qc71_debugfs_dir);
+	debugfs_remove_recursive(kc71_debugfs_dir);
 }
 
 #endif

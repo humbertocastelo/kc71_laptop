@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0
-#ifndef QC71_FEATURES_H
-#define QC71_FEATURES_H
+#ifndef KC71_FEATURES_H
+#define KC71_FEATURES_H
 
 #include <linux/init.h>
 #include <linux/types.h>
 
-struct qc71_features_struct {
+struct kc71_features_struct {
 	bool super_key_lock    : 1;
 	bool lightbar          : 1;
 	bool fan_boost         : 1;
@@ -16,10 +16,10 @@ struct qc71_features_struct {
 
 /* ========================================================================== */
 
-extern struct qc71_features_struct qc71_features;
+extern struct kc71_features_struct kc71_features;
 
 /* ========================================================================== */
 
-int __init qc71_check_features(void);
+int __init kc71_check_features(void);
 
-#endif /* QC71_FEATURES_H */
+#endif /* KC71_FEATURES_H */

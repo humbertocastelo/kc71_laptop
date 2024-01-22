@@ -12,7 +12,7 @@
 
 /* ========================================================================== */
 
-int qc71_rfkill_get_wifi_state(void)
+int kc71_rfkill_get_wifi_state(void)
 {
 	int err = ec_read_byte(DEVICE_STATUS_ADDR);
 
@@ -24,7 +24,7 @@ int qc71_rfkill_get_wifi_state(void)
 
 /* ========================================================================== */
 
-int qc71_fn_lock_get_state(void)
+int kc71_fn_lock_get_state(void)
 {
 	int status = ec_read_byte(BIOS_CTRL_1_ADDR);
 
@@ -34,7 +34,7 @@ int qc71_fn_lock_get_state(void)
 	return !!(status & BIOS_CTRL_1_FN_LOCK_STATUS);
 }
 
-int qc71_fn_lock_set_state(bool state)
+int kc71_fn_lock_set_state(bool state)
 {
 	int status = ec_read_byte(BIOS_CTRL_1_ADDR);
 
