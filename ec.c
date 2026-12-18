@@ -47,7 +47,7 @@ int __must_check kc71_ec_transaction(uint16_t addr, uint16_t data,
 
 	struct acpi_buffer input = { sizeof(buf), buf },
 			   output = { sizeof(output_buf), output_buf };
-	union acpi_object *obj;
+	union acpi_object *obj = NULL;
 	acpi_status status = AE_OK;
 	int err;
 

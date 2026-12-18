@@ -76,7 +76,7 @@ static int kc71_fan_get_mode_unlocked(void)
 			if (err < 0)
 				return err;
 
-			if (err == FAN_MAX_PWM)
+			if (err == U8_MAX)
 				err = 0; /* disengaged */
 			else
 				err = 1; /* manual */
@@ -181,7 +181,7 @@ int kc71_fan_set_mode(uint8_t mode)
 		if (err)
 			goto out;
 
-		err = kc71_fan_set_pwm(0, FAN_MAX_PWM);
+		err = kc71_fan_set_pwm(0, U8_MAX);
 		break;
 	case 1:
 		oldpwm = err = kc71_fan_get_pwm(0);

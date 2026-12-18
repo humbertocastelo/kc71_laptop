@@ -37,7 +37,7 @@ static umode_t kc71_hwmon_pwm_is_visible(const void *data, enum hwmon_sensor_typ
 					 u32 attr, int channel)
 {
 	if (type != hwmon_pwm && attr != hwmon_pwm_enable)
-		return -EOPNOTSUPP;
+		return 0;
 
 	return 0644;
 }
@@ -82,8 +82,14 @@ static int kc71_hwmon_pwm_write(struct device *device, enum hwmon_sensor_types t
 	case hwmon_pwm:
 		switch (attr) {
 		case hwmon_pwm_enable:
+			if (value < 0 || value > 2)
+				return -EINVAL;
+
 			return kc71_fan_set_mode(value);
 		case hwmon_pwm_input:
+			if (value < 0 || value > U8_MAX)
+				return -EINVAL;
+
 			return kc71_fan_set_pwm(channel, value);
 		default:
 			return -EOPNOTSUPP;
