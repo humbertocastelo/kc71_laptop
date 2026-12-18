@@ -8,6 +8,7 @@
 #include <linux/input.h>
 #include <linux/input/sparse-keymap.h>
 #include <linux/leds.h>
+#include <linux/version.h>
 
 #include "misc.h"
 #include "pdev.h"
@@ -280,6 +281,44 @@ static void kc71_wmi_event_d2_handler(union acpi_object *obj)
 
 }
 
+static void kc71_wmi_event_log_object(union acpi_object *obj)
+{
+	if (!obj)
+		return;
+
+	pr_info("obj->type = %d\n", (int) obj->type);
+	if (obj->type == ACPI_TYPE_INTEGER) {
+		pr_info("int = %u\n", (unsigned int) obj->integer.value);
+	} else if (obj->type == ACPI_TYPE_STRING) {
+		pr_info("string = '%s'\n", obj->string.pointer);
+	} else if (obj->type == ACPI_TYPE_BUFFER) {
+		uint32_t i;
+
+		for (i = 0; i < obj->buffer.length; i++)
+			pr_info("buf[%u] = %#04x\n",
+				(unsigned int) i,
+				(unsigned int) obj->buffer.pointer[i]);
+	}
+}
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
+
+/*
+ * Since kernel 6.12 the WMI core passes the already-parsed event data
+ * (union acpi_object *) directly to the legacy notify handler and owns it
+ * (must NOT be kfree'd here). wmi_get_event_data() was removed, and the
+ * handler signature changed from (u32 value, ...) to (union acpi_object *, ...).
+ */
+static void kc71_wmi_event_handler(union acpi_object *obj, void *context)
+{
+	pr_info("%s()\n", __func__);
+
+	kc71_wmi_event_log_object(obj);
+	kc71_wmi_event_d2_handler(obj);
+}
+
+#else
+
 static void kc71_wmi_event_handler(u32 value, void *context)
 {
 	struct acpi_buffer response = { ACPI_ALLOCATE_BUFFER, NULL };
@@ -296,21 +335,7 @@ static void kc71_wmi_event_handler(u32 value, void *context)
 
 	obj = response.pointer;
 
-	if (obj) {
-		pr_info("obj->type = %d\n", (int) obj->type);
-		if (obj->type == ACPI_TYPE_INTEGER) {
-			pr_info("int = %u\n", (unsigned int) obj->integer.value);
-		} else if (obj->type == ACPI_TYPE_STRING) {
-			pr_info("string = '%s'\n", obj->string.pointer);
-		} else if (obj->type == ACPI_TYPE_BUFFER) {
-			uint32_t i;
-
-			for (i = 0; i < obj->buffer.length; i++)
-				pr_info("buf[%u] = %#04x\n",
-					(unsigned int) i,
-					(unsigned int) obj->buffer.pointer[i]);
-		}
-	}
+	kc71_wmi_event_log_object(obj);
 
 	switch (value) {
 	case 0xd2:
@@ -323,6 +348,8 @@ static void kc71_wmi_event_handler(u32 value, void *context)
 
 	kfree(obj);
 }
+
+#endif
 
 static int __init setup_input_dev(void)
 {
