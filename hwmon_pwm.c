@@ -6,6 +6,7 @@
 #include <linux/hwmon-sysfs.h>
 #include <linux/init.h>
 #include <linux/lockdep.h>
+#include <linux/moduleparam.h>
 #include <linux/mutex.h>
 #include <linux/sysfs.h>
 #include <linux/types.h>
@@ -18,6 +19,17 @@
 /* ========================================================================== */
 
 static struct device *kc71_hwmon_pwm_dev;
+
+/*
+ * The EC "fan_boost" support bit (SUPPORT_1 0x0765 BIT7) is unreliable: several
+ * Uniwill/Tongfang units (incl. the XMG FUSION 15 / XFU15M22) support manual PWM
+ * fan control even though the EC reports the bit as 0. See pobrn/qc71_laptop
+ * issues #13 and #18. This param force-registers the PWM hwmon node regardless.
+ */
+static bool force_pwm;
+module_param(force_pwm, bool, 0444);
+MODULE_PARM_DESC(force_pwm,
+	"expose PWM fan control (pwm1/pwm2) even if the EC does not advertise fan_boost (default=false)");
 
 /* ========================================================================== */
 
@@ -106,7 +118,7 @@ int __init kc71_hwmon_pwm_setup(void)
 {
 	int err = 0;
 
-	if (!kc71_features.fan_boost)
+	if (!kc71_features.fan_boost && !force_pwm)
 		return -ENODEV;
 
 	kc71_hwmon_pwm_dev = hwmon_device_register_with_info(
