@@ -12,6 +12,8 @@ This a Linux kernel platform driver for Intel Whitebook LAPKC71F systems (XMG Fu
 It has only been tested on an XMG Fusion 15 device (BIOS 0062 up to 0120) and with the `5.4`, and `5.8`-`5.13` kernel series.
 Some functions have been confirmed to work on the Tongfang GK7C chassis (XMG Neo 17, PCS Recoil III, Walmart OP17) (see [#6][issue6]).
 
+Newer kernels are supported as well, including Linux 6.12 and later, where the WMI core changed the notify handler API. The module builds without errors or warnings against the `6.8`, `6.11`, `6.14`, `6.17` and `7.0` kernel series.
+
 
 # Dependencies
 ### Required
@@ -29,16 +31,17 @@ Some functions have been confirmed to work on the Tongfang GK7C chassis (XMG Neo
 * Enable/disable always-on mode, reduced fan duty cycle (BIOS 0114 and above)
 * Fn lock (BIOS 0114 and above)
 * Change battery charge limit (BIOS 0114 and above)
+* Manual PWM fan control through the hardware monitoring subsystem (`pwm1_enable`, `pwm1`, `pwm2`)
 
 
 # How to install
 ## Downloading
 If you have `git` installed:
 ```
-git clone https://github.com/pobrn/kc71_laptop
+git clone https://github.com/humbertocastelo/kc71_laptop
 ```
 
-If you don't, then you can download it [here](https://github.com/pobrn/kc71_laptop/archive/master.zip).
+If you don't, then you can download it [here](https://github.com/humbertocastelo/kc71_laptop/archive/master.zip).
 
 ## Installing
 ### Linux headers
@@ -157,6 +160,39 @@ will cause the fans to run continuously. Writing `0` will turn it off.
 ```
 will cause the fans to run at 25% of their capacity (about 2300 RPM) at idle (instead of 30% - about 2700 RPM). Writing `0` will restore the 30% idle duty cycle.
 
+### Manual PWM control
+The module registers a `kc71_laptop.hwmon.pwm` device in the hardware monitoring subsystem. Find its directory with
+```
+$ grep -l kc71_laptop.hwmon.pwm /sys/class/hwmon/hwmon*/name
+```
+
+It provides the following files:
+
+* `pwm1_enable` selects the fan control mode:
+  * `0`: full speed
+  * `1`: manual control through `pwm1` and `pwm2`
+  * `2`: automatic control by the EC
+* `pwm1` and `pwm2` set the duty cycle of the two fans, from `0` to `255`.
+
+Values outside these ranges are rejected with an error. For example, to switch to manual mode and run the first fan at about 50%:
+```
+# echo 1 > /sys/class/hwmon/hwmonX/pwm1_enable
+# echo 128 > /sys/class/hwmon/hwmonX/pwm1
+```
+and to give control back to the EC:
+```
+# echo 2 > /sys/class/hwmon/hwmonX/pwm1_enable
+```
+
+The EC has a support bit that should tell whether manual fan control is available, but several units report it as unavailable even though manual control works (see [qc71_laptop #13][qc71-issue13] and [#18][qc71-issue18]). If the PWM device does not appear, load the module with `force_pwm=1`:
+```
+# modprobe kc71_laptop force_pwm=1
+```
+To make it permanent, create `/etc/modprobe.d/kc71_laptop.conf` with:
+```
+options kc71_laptop force_pwm=1
+```
+
 ## Fn lock
 ```
 # echo 1 > /sys/devices/platform/kc71_laptop/fn_lock_switch
@@ -217,6 +253,16 @@ The XMG Control Center can change the color if the device is on battery or plugg
 You can use `acpi_listen` to see what events are generated when you plug the machine in or disconnect the charger. You might need to modify the third line (in this snippet).
 
 
+# Module parameters
+| Parameter    | Default | Description |
+|--------------|---------|-------------|
+| `force_pwm`  | `0`     | Expose PWM fan control (`pwm1`/`pwm2`) even if the EC does not advertise it |
+| `nohwmon`    | `0`     | Do not report to the hardware monitoring subsystem |
+| `nobattery`  | `0`     | Do not expose battery related controls |
+| `nolightbar` | `0`     | Do not register the lightbar to the LED subsystem |
+| `debugregs`  | `0`     | Expose various EC registers in debugfs |
+
+
 # Troubleshooting
 
 * The [TUXEDO Control Center][tcc-github] may interfere with the operation of this kernel module. I do not recommend using both at the same time.
@@ -228,3 +274,5 @@ You can use `acpi_listen` to see what events are generated when you plug the mac
 [issues]: https://github.com/pobrn/kc71_laptop/issues
 [gnome-ext-freon]: https://extensions.gnome.org/extension/841/freon/
 [tcc-github]: https://github.com/tuxedocomputers/tuxedo-control-center
+[qc71-issue13]: https://github.com/pobrn/qc71_laptop/issues/13
+[qc71-issue18]: https://github.com/pobrn/qc71_laptop/issues/18
