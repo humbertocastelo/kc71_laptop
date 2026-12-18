@@ -236,6 +236,9 @@ union kc71_ec_result {
 	} bytes;
 };
 
+int __must_check kc71_ec_lock(void);
+void kc71_ec_unlock(void);
+
 int __must_check kc71_ec_transaction(uint16_t addr, uint16_t data,
 				     union kc71_ec_result *result, bool read);
 

@@ -10,6 +10,7 @@
 
 #include "ec.h"
 #include "fan.h"
+#include "hwmon_fan.h"
 #include "features.h"
 #include "pdev.h"
 

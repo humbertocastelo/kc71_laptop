@@ -174,7 +174,7 @@ static int __init check_features_bios(void)
 		kc71_features.fan_extras        = true;
 	} else if (s_len > 0) {
 		/* TODO */
-		pr_warn("cannot extract supported features");
+		pr_warn("cannot extract supported features\n");
 	}
 
 	kfree(s);
