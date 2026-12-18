@@ -272,7 +272,7 @@ static enum led_brightness kc71_lightbar_led_get_brightness(struct led_classdev 
 {
 	int err = kc71_lightbar_get_status();
 
-	if (err)
+	if (err < 0)
 		return 0;
 
 	return !(err & LIGHTBAR_CTRL_S0_OFF);
