@@ -10,6 +10,14 @@
 #include <linux/leds.h>
 #include <linux/version.h>
 
+/*
+ * events.h only declares the setup/cleanup functions when CONFIG_LEDS_CLASS
+ * is enabled; otherwise it defines inline stubs that would clash with the
+ * definitions below.
+ */
+#if IS_ENABLED(CONFIG_LEDS_CLASS)
+#include "events.h"
+#endif
 #include "misc.h"
 #include "pdev.h"
 #include "wmi.h"
